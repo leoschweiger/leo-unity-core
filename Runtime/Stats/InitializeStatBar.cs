@@ -1,3 +1,4 @@
+using System.Collections;
 using UnityEngine;
 
 namespace leoschweiger.Core.Stats
@@ -9,14 +10,17 @@ namespace leoschweiger.Core.Stats
         private StatDefinition statDefinition;
 
         [SerializeField]
-        private StatsBar statsBar;
+        private StatBar statsBar;
 
         private StatHolder _statHolder;
 
-        void OnEnable()
+        void OnEnable() => StartCoroutine(OnEnableCoroutine());
+
+        public IEnumerator OnEnableCoroutine()
         {
             _statHolder = GetComponent<StatHolder>();
             _statHolder.OnStatChanged.AddListener(OnStatChanged);
+            yield return null;
             statsBar.Initialize(_statHolder.GetStat(statDefinition));
         }
 

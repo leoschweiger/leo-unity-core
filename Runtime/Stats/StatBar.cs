@@ -3,7 +3,7 @@ using UnityEngine.Assertions;
 
 namespace leoschweiger.Core.Stats
 {
-    public class StatsBar : MonoBehaviour
+    public class StatBar : MonoBehaviour
     {
         [SerializeField]
         private RectTransform fill,

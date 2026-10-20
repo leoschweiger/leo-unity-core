@@ -1,0 +1,30 @@
+{
+    "name": "leoschweiger.Core.TMP",
+    "rootNamespace": "leoschweiger.Core.TMP",
+    "references": [
+        "leoschweiger.Core",
+        "Unity.TextMeshPro"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [
+        "LEO_TMP"
+    ],
+    "versionDefines": [
+        {
+            "name": "com.unity.textmeshpro",
+            "expression": "1.0.0",
+            "define": "LEO_TMP"
+        },
+        {
+            "name": "com.unity.ugui",
+            "expression": "2.0.0",
+            "define": "LEO_TMP"
+        }
+    ],
+    "noEngineReferences": false
+}
