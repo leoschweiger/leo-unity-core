@@ -17,3 +17,6 @@
 
 ## [0.1.5] - 2026-10-20
 - Asset reserialization
+
+## [0.1.6] - 2026-10-20
+- TimeSpan Extensions
