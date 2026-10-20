@@ -9,7 +9,7 @@ namespace leoschweiger.Core.Stats
         [SerializeField]
         private Dictionary<StatDefinition, StatValues> _stats = new();
 
-        public UnityEvent<StatChangedEvent> onStatChanged;
+        public UnityEvent<StatChangedEvent> OnStatChanged;
 
         public void ModifyStat(StatDefinition statDefinition, float value) =>
             SetStat(statDefinition, _stats[statDefinition].Value + value);
@@ -21,25 +21,25 @@ namespace leoschweiger.Core.Stats
             var stat = _stats[statDefinition];
             stat.Value = Mathf.Clamp(value, stat.MinValue, stat.MaxValue);
 
-            onStatChanged.Invoke(
+            OnStatChanged.Invoke(
                 new StatChangedEvent(statDefinition, oldValue, _stats[statDefinition].Value)
             );
         }
 
-        public float GetStat(StatDefinition statDefinition) => _stats[statDefinition].Value;
+        public StatValues GetStat(StatDefinition statDefinition) => _stats[statDefinition];
     }
 
     public struct StatChangedEvent
     {
-        public readonly StatDefinition statDefinition;
-        public readonly float oldValue;
-        public readonly float newValue;
+        public readonly StatDefinition StatDefinition;
+        public readonly float OldValue;
+        public readonly float NewValue;
 
         public StatChangedEvent(StatDefinition statDefinition, float oldValue, float newValue)
         {
-            this.statDefinition = statDefinition;
-            this.oldValue = oldValue;
-            this.newValue = newValue;
+            StatDefinition = statDefinition;
+            OldValue = oldValue;
+            NewValue = newValue;
         }
     }
 }

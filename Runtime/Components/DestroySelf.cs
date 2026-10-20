@@ -1,20 +1,14 @@
 using UnityEngine;
-using UnityEngine.Assertions;
 
 namespace leoschweiger.Core.Components
 {
     public class DestroySelf : MonoBehaviour
     {
-        [SerializeField]
+        [SerializeField, Min(0f)]
         private float delay = 0f;
 
         [SerializeField]
         private bool destroyOnEnable;
-
-        void Awake()
-        {
-            Assert.IsTrue(delay >= 0f);
-        }
 
         void OnEnable()
         {

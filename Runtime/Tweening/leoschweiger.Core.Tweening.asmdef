@@ -1,0 +1,19 @@
+{
+    "name": "leoschweiger.Core.Tweening",
+    "rootNamespace": "leoschweiger.Core.Tweening",
+    "references": [
+        "leoschweiger.Core",
+        "DOTween.Modules"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [
+        "DOTWEEN"
+    ],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

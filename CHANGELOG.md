@@ -20,3 +20,6 @@
 
 ## [0.1.6] - 2026-10-20
 - TimeSpan Extensions
+
+## [0.1.7] - 2026-10-20
+- Tweening
