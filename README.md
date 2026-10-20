@@ -1,4 +1,4 @@
-# Leo Core
+# leoschweiger Unity Core
 
 Personal Unity utilities, extensions and editor tools.
 
