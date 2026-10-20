@@ -1,0 +1,15 @@
+{
+  "name": "com.leoschweiger.core",
+  "version": "0.1.0",
+  "displayName": "Leo Core",
+  "description": "Personal utilities, extensions and tools for Unity.",
+  "unity": "60000.6.5f1",
+  "author": {
+    "name": "Leo Schweiger"
+  },
+  "keywords": [
+    "utilities",
+    "extensions",
+    "tools"
+  ]
+}
