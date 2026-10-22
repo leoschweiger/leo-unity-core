@@ -1,5 +1,8 @@
 # Changelog
 
+## [0.1.10] - 2026-10-20
+- CaptureCursor
+
 ## [0.1.9] - 2026-10-20
 - Itch deploy
 
