@@ -54,7 +54,7 @@ namespace leoschweiger.Core.Extensions
         private static string FormatResult(int value, string unit)
         {
             string unitString = value == 1 ? unit : unit + "s";
-            return $"{value} {unitString} ago";
+            return $"{value} {unitString}";
         }
     }
 }
