@@ -1,5 +1,8 @@
 # Changelog
 
+## [0.1.11] - 2026-11-28
+- Deploy to repo
+
 ## [0.1.10] - 2026-10-20
 - CaptureCursor
 
