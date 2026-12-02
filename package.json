@@ -1,6 +1,6 @@
 {
   "name": "com.leoschweiger.core",
-  "version": "0.1.11",
+  "version": "0.1.12",
   "displayName": "leoschweiger Core",
   "description": "Personal utilities, extensions and tools for Unity.",
   "unity": "6.6",

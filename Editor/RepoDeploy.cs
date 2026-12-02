@@ -8,31 +8,43 @@ using Debug = UnityEngine.Debug;
 
 public static class RepoDeploy
 {
-    const string RepoPathPreferenceKey = "RepoDeploy.RepoPath";
-    const string TargetSubfolder = "";
+    const string DeployFolderPreferenceKey = "RepoDeploy.DeployFolder";
     static readonly string[] BuildOutputNames = { "index.html", "Build", "TemplateData" };
 
-    [MenuItem("Tools/Repo Deploy/Set Repo Folder...")]
-    static void SetRepoFolder()
+    [MenuItem("Tools/Repo Deploy/Set Deploy Folder...")]
+    static void SetDeployFolder()
     {
         string selectedFolder = EditorUtility.OpenFolderPanel(
-            "Select the deploy repo",
-            EditorPrefs.GetString(RepoPathPreferenceKey, ""),
+            "Select the deploy folder (anywhere inside a git repo)",
+            EditorPrefs.GetString(DeployFolderPreferenceKey, ""),
             ""
         );
-        if (!string.IsNullOrEmpty(selectedFolder))
-            EditorPrefs.SetString(RepoPathPreferenceKey, selectedFolder);
+        if (string.IsNullOrEmpty(selectedFolder))
+            return;
+
+        if (FindRepoRoot(selectedFolder) == null)
+        {
+            EditorUtility.DisplayDialog(
+                "Repo Deploy",
+                "The selected folder is not inside a git repo.",
+                "OK"
+            );
+            return;
+        }
+
+        EditorPrefs.SetString(DeployFolderPreferenceKey, selectedFolder);
     }
 
     [MenuItem("Tools/Repo Deploy/Deploy to Repo")]
     static void Deploy()
     {
-        string repoPath = EditorPrefs.GetString(RepoPathPreferenceKey, "");
-        if (!Directory.Exists(Path.Combine(repoPath, ".git")))
+        string deployFolder = EditorPrefs.GetString(DeployFolderPreferenceKey, "");
+        string repoRoot = Directory.Exists(deployFolder) ? FindRepoRoot(deployFolder) : null;
+        if (repoRoot == null)
         {
             EditorUtility.DisplayDialog(
                 "Repo Deploy",
-                "No valid git repo set. Use Tools > Repo Deploy > Set Repo Folder.",
+                "No valid deploy folder set. Use Tools > Repo Deploy > Set Deploy Folder.",
                 "OK"
             );
             return;
@@ -40,7 +52,7 @@ public static class RepoDeploy
 
         bool confirmed = EditorUtility.DisplayDialog(
             "Deploy to repo?",
-            $"Repo:    {repoPath}\nVersion: {PlayerSettings.bundleVersion}\n\nThis will build WebGL, commit and push.",
+            $"Repo:    {repoRoot}\nFolder:  {deployFolder}\nVersion: {PlayerSettings.bundleVersion}\n\nThis will build WebGL, commit and push.",
             "Build and push",
             "Cancel"
         );
@@ -68,12 +80,10 @@ public static class RepoDeploy
             return;
         }
 
-        string destinationPath = Path.Combine(repoPath, TargetSubfolder);
-        Directory.CreateDirectory(destinationPath);
         foreach (string outputName in BuildOutputNames)
         {
             string sourceEntry = Path.Combine(buildPath, outputName);
-            string destinationEntry = Path.Combine(destinationPath, outputName);
+            string destinationEntry = Path.Combine(deployFolder, outputName);
             if (Directory.Exists(destinationEntry))
                 Directory.Delete(destinationEntry, true);
             if (File.Exists(destinationEntry))
@@ -85,19 +95,42 @@ public static class RepoDeploy
                 File.Copy(sourceEntry, destinationEntry);
         }
 
-        PushToRepo(repoPath);
+        PushToRepo(repoRoot, deployFolder);
     }
 
-    static void PushToRepo(string repoPath)
+    static string FindRepoRoot(string folderPath)
+    {
+        var directory = new DirectoryInfo(folderPath);
+        while (directory != null)
+        {
+            string gitPath = Path.Combine(directory.FullName, ".git");
+            if (Directory.Exists(gitPath) || File.Exists(gitPath))
+                return directory.FullName;
+            directory = directory.Parent;
+        }
+        return null;
+    }
+
+    static void PushToRepo(string repoRoot, string deployFolder)
     {
         try
         {
             EditorUtility.DisplayProgressBar("Repo Deploy", "Committing and pushing...", 0.5f);
 
-            if (!RunGit(repoPath, out _, "add", "-A"))
+            string relativeDeployPath = Path.GetRelativePath(repoRoot, deployFolder)
+                .Replace('\\', '/');
+
+            if (!RunGit(repoRoot, out _, "add", "-A", "--", relativeDeployPath))
                 return;
 
-            RunGit(repoPath, out string statusOutput, "status", "--porcelain");
+            RunGit(
+                repoRoot,
+                out string statusOutput,
+                "status",
+                "--porcelain",
+                "--",
+                relativeDeployPath
+            );
             if (string.IsNullOrWhiteSpace(statusOutput))
             {
                 Debug.Log("[RepoDeploy] Nothing changed, nothing to push.");
@@ -106,9 +139,9 @@ public static class RepoDeploy
 
             string commitMessage =
                 $"Build {PlayerSettings.bundleVersion} {DateTime.Now:yyyy-MM-dd HH:mm}";
-            if (!RunGit(repoPath, out _, "commit", "-m", commitMessage))
+            if (!RunGit(repoRoot, out _, "commit", "-m", commitMessage))
                 return;
-            if (!RunGit(repoPath, out _, "push"))
+            if (!RunGit(repoRoot, out _, "push"))
                 return;
 
             Debug.Log($"[RepoDeploy] Pushed '{commitMessage}'.");
